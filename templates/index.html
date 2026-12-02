@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Downloader</title>
+<style>
+  :root {
+    --bg: #f5f5f7; --card: #fff; --text: #1d1d1f; --muted: #6e6e73;
+    --border: #d2d2d7; --accent: #e62117; --accent-text: #fff; --ok: #1f8f4e; --err: #c62828;
+    --bar-bg: #e5e5ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111113; --card: #1c1c1f; --text: #f2f2f4; --muted: #a1a1a6;
+      --border: #38383c; --accent: #ff3b30; --ok: #4cd480; --err: #ff6b6b; --bar-bg: #2c2c30;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+          padding: 20px; margin-bottom: 16px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  input, select, button { font: inherit; color: inherit; }
+  input[type=text], select { background: var(--bg); border: 1px solid var(--border);
+          border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  #url { flex: 1 1 280px; }
+  button { border: 0; border-radius: 10px; padding: 10px 18px; cursor: pointer;
+           background: var(--accent); color: var(--accent-text); font-weight: 600; }
+  button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+  button:disabled { opacity: .5; cursor: default; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
+          margin-top: 16px; }
+  .preview { display: flex; gap: 16px; align-items: flex-start; }
+  .preview img { width: 180px; max-width: 40%; aspect-ratio: 16/9; object-fit: cover;
+                 border-radius: 8px; background: var(--bar-bg); }
+  .preview h2 { font-size: 17px; margin: 0 0 4px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .entries { max-height: 220px; overflow: auto; margin-top: 12px; font-size: 13px;
+             border-top: 1px solid var(--border); padding-top: 8px; }
+  .entries div { padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .job { border-top: 1px solid var(--border); padding: 14px 0; }
+  .job:first-of-type { border-top: 0; padding-top: 0; }
+  .bar { height: 8px; background: var(--bar-bg); border-radius: 4px; overflow: hidden; margin: 8px 0; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .status-done { color: var(--ok); } .status-error { color: var(--err); }
+  .files a { display: block; color: var(--text); font-size: 13px; word-break: break-all; }
+  .error { color: var(--err); margin-top: 10px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) { .preview { flex-direction: column; } .preview img { max-width: 100%; width: 100%; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>YouTube Downloader</h1>
+  <p class="sub">Paste a link to a single video or a whole playlist.</p>
+
+  <section class="card">
+    <form id="form" class="row">
+      <input id="url" type="text" placeholder="https://www.youtube.com/watch?v=…  or  …/playlist?list=…" autocomplete="off">
+      <button type="button" id="checkBtn" class="secondary">Preview</button>
+      <button type="submit" id="dlBtn">Download</button>
+    </form>
+    <div class="opts">
+      <label>Type
+        <select id="mode">
+          <option value="video">Video (MP4)</option>
+          <option value="audio">Audio only</option>
+        </select>
+      </label>
+      <label id="qualityWrap">Max quality
+        <select id="quality">
+          <option value="best">Best available</option>
+          <option value="2160">2160p (4K)</option>
+          <option value="1440">1440p</option>
+          <option value="1080">1080p</option>
+          <option value="720" selected>720p</option>
+          <option value="480">480p</option>
+          <option value="360">360p</option>
+        </select>
+      </label>
+      <label id="audioWrap" hidden>Audio format
+        <select id="audioFormat">
+          <option value="mp3">MP3</option>
+          <option value="m4a">M4A</option>
+          <option value="opus">Opus</option>
+          <option value="wav">WAV</option>
+        </select>
+      </label>
+      <label>Playlist items (optional)
+        <input id="items" type="text" placeholder="e.g. 1-5,8,10">
+      </label>
+    </div>
+    <div id="formError" class="error" hidden></div>
+  </section>
+
+  <section class="card" id="previewCard" hidden></section>
+
+  <section class="card" id="jobsCard" hidden>
+    <h2 style="font-size:17px;margin:0 0 12px">Downloads</h2>
+    <div id="jobs"></div>
+    <p class="muted" style="margin:12px 0 0">Saved on the server in <code>{{ download_dir }}</code></p>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDur = (s) => { if (!s) return ""; s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(x).padStart(2,"0"); };
+const fmtSpeed = (b) => !b ? "" : b > 1048576 ? (b/1048576).toFixed(1) + " MB/s" : (b/1024).toFixed(0) + " KB/s";
+
+function showError(msg) { $("formError").textContent = msg || ""; $("formError").hidden = !msg; }
+
+$("mode").addEventListener("change", () => {
+  const audio = $("mode").value === "audio";
+  $("audioWrap").hidden = !audio; $("qualityWrap").hidden = audio;
+});
+
+async function post(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({ error: "Server error" }));
+  if (!r.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+$("checkBtn").addEventListener("click", async () => {
+  const url = $("url").value.trim(); if (!url) return showError("Please enter a URL");
+  showError(""); $("checkBtn").disabled = true; $("checkBtn").textContent = "Loading…";
+  try {
+    const info = await post("/api/info", { url });
+    const card = $("previewCard");
+    let html = `<div class="preview">${info.thumbnail ? `<img src="${esc(info.thumbnail)}" alt="">` : ""}
+      <div><h2>${esc(info.title)}</h2><div class="muted">${esc(info.uploader)}</div>
+      <div class="muted">${info.type === "playlist" ? `Playlist · ${info.count} videos` : "Video · " + fmtDur(info.duration)}</div></div></div>`;
+    if (info.type === "playlist")
+      html += `<div class="entries">${info.entries.map(e => `<div>${e.index}. ${esc(e.title)} <span class="muted">${fmtDur(e.duration)}</span></div>`).join("")}</div>`;
+    card.innerHTML = html; card.hidden = false;
+  } catch (e) { showError(e.message); }
+  finally { $("checkBtn").disabled = false; $("checkBtn").textContent = "Preview"; }
+});
+
+$("form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const url = $("url").value.trim(); if (!url) return showError("Please enter a URL");
+  showError(""); $("dlBtn").disabled = true;
+  try {
+    const { job_id } = await post("/api/download", {
+      url, mode: $("mode").value, quality: $("quality").value,
+      audio_format: $("audioFormat").value, playlist_items: $("items").value,
+    });
+    const el = document.createElement("div"); el.className = "job"; el.id = "job-" + job_id;
+    el.innerHTML = `<div><strong>${esc(url)}</strong></div><div class="muted">Starting…</div><div class="bar"><div></div></div><div class="files"></div>`;
+    $("jobs").prepend(el); $("jobsCard").hidden = false;
+    poll(job_id);
+  } catch (e) { showError(e.message); }
+  finally { $("dlBtn").disabled = false; }
+});
+
+async function poll(id) {
+  let job;
+  try { job = await (await fetch("/api/jobs/" + id)).json(); } catch { return setTimeout(() => poll(id), 2000); }
+  const el = $("job-" + id);
+  if (job.title) el.querySelector("strong").textContent = job.title;
+  const status = el.querySelector(".muted");
+  const count = job.is_playlist && job.total ? ` · ${job.completed} / ${job.total} done` : "";
+  if (job.status === "done") {
+    status.className = "muted status-done"; status.textContent = `✓ Finished${count}`;
+  } else if (job.status === "error") {
+    status.className = "muted status-error"; status.textContent = "✗ " + (job.error || "Failed");
+  } else {
+    const cur = job.current_title ? `${job.current_index ? "#" + job.current_index + " " : ""}${job.current_title}` : "";
+    const pct = job.percent != null ? job.percent.toFixed(1) + "%" : "";
+    status.textContent = [job.status === "processing" ? "Processing" : "Downloading", pct, fmtSpeed(job.speed), cur].filter(Boolean).join(" · ") + count;
+  }
+  const overall = job.is_playlist && job.total
+    ? ((job.completed + (job.status === "done" ? 0 : (job.percent || 0) / 100)) / job.total) * 100
+    : (job.status === "done" ? 100 : job.percent || 0);
+  el.querySelector(".bar > div").style.width = Math.min(100, overall) + "%";
+  el.querySelector(".files").innerHTML = job.files.map(f =>
+    `<a href="/files/${f.split("/").map(encodeURIComponent).join("/")}">⬇ ${esc(f.split("/").pop())}</a>`).join("");
+  if (job.status !== "done" && job.status !== "error") setTimeout(() => poll(id), 1000);
+}
+</script>
+</body>
+</html>
