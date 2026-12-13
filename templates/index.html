@@ -19,7 +19,7 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
          font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
   h1 { font-size: 26px; margin: 0 0 4px; }
   .sub { color: var(--muted); margin: 0 0 24px; }
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -33,26 +33,58 @@
            background: var(--accent); color: var(--accent-text); font-weight: 600; }
   button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
   button:disabled { opacity: .5; cursor: default; }
+  button.act { padding: 3px 10px; font-size: 12px; font-weight: 500; border-radius: 8px; }
+  button.act.danger { color: var(--err); }
+  button.link { background: none; border: 0; padding: 0; color: var(--muted); font-size: 12px;
+                font-weight: 400; text-decoration: underline; border-radius: 0; }
   label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
   .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
           margin-top: 16px; }
+  details.settings { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+  details.settings summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  .field-label { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
   .preview { display: flex; gap: 16px; align-items: flex-start; }
   .preview img { width: 180px; max-width: 40%; aspect-ratio: 16/9; object-fit: cover;
                  border-radius: 8px; background: var(--bar-bg); }
   .preview h2 { font-size: 17px; margin: 0 0 4px; }
   .muted { color: var(--muted); font-size: 13px; }
-  .entries { max-height: 220px; overflow: auto; margin-top: 12px; font-size: 13px;
-             border-top: 1px solid var(--border); padding-top: 8px; }
-  .entries div { padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .entries-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px;
+                 padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px; }
+  .entries-bar label { flex-direction: row; align-items: center; gap: 6px; color: var(--text); cursor: pointer; }
+  .entries-bar .sum { flex: 1; color: var(--muted); }
+  .entries-bar button { padding: 6px 14px; font-size: 13px; }
+  .entries { max-height: 380px; overflow: auto; margin-top: 8px; font-size: 13px; }
+  .entry { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+  .entry input[type=checkbox] { margin: 0; flex-shrink: 0; }
+  .entry .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .entry .have { color: var(--ok); font-size: 12px; white-space: nowrap; flex-shrink: 0; }
+  button.mini { padding: 4px 10px; font-size: 12px; font-weight: 500; min-width: 96px; flex-shrink: 0; }
+  button.mini.saved { color: var(--ok); border-color: var(--ok); opacity: 1; }
+  select.q { padding: 4px 6px; font-size: 12px; border-radius: 8px; width: 170px; flex-shrink: 0; }
+  .jobs-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .jobs-head h2 { font-size: 17px; margin: 0; }
+  .jobs-head .muted { flex: 1; }
   .job { border-top: 1px solid var(--border); padding: 14px 0; }
-  .job:first-of-type { border-top: 0; padding-top: 0; }
+  .job:first-child { border-top: 0; padding-top: 0; }
+  .job-top { display: flex; gap: 10px; align-items: flex-start; }
+  .job-top .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .job .note { font-size: 13px; margin-left: 6px; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
   .bar { height: 8px; background: var(--bar-bg); border-radius: 4px; overflow: hidden; margin: 8px 0; }
   .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .3s; }
+  .job.paused .bar > div, .job.cancelled .bar > div { background: var(--muted); }
+  .job.done .bar > div { background: var(--ok); }
   .status-done { color: var(--ok); } .status-error { color: var(--err); }
-  .files a { display: block; color: var(--text); font-size: 13px; word-break: break-all; }
+  .files summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+  .file { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-size: 13px; padding: 1px 0; }
+  .file a { color: var(--text); overflow-wrap: anywhere; }
   .error { color: var(--err); margin-top: 10px; }
   [hidden] { display: none !important; }
-  @media (max-width: 480px) { .preview { flex-direction: column; } .preview img { max-width: 100%; width: 100%; } }
+  @media (max-width: 560px) {
+    .preview { flex-direction: column; } .preview img { max-width: 100%; width: 100%; }
+    .entry { flex-wrap: wrap; } .entry .t { flex-basis: calc(100% - 30px); } select.q { flex: 1; }
+    .job-top { flex-direction: column; } .actions { justify-content: flex-start; }
+  }
 </style>
 </head>
 <body>
@@ -82,6 +114,8 @@
           <option value="720" selected>720p</option>
           <option value="480">480p</option>
           <option value="360">360p</option>
+          <option value="240">240p</option>
+          <option value="144">144p</option>
         </select>
       </label>
       <label id="audioWrap" hidden>Audio format
@@ -96,38 +130,103 @@
         <input id="items" type="text" placeholder="e.g. 1-5,8,10">
       </label>
     </div>
+    <details class="settings">
+      <summary>Settings: save folder, file names, downloads at once</summary>
+      <div style="margin-top:12px">
+        <div class="field-label">Save folder (on the computer running the app)</div>
+        <div class="row">
+          <input id="saveDir" type="text" style="flex:1 1 300px" autocomplete="off" aria-label="Save folder">
+          <button type="button" class="secondary" id="openSaveDir">Open folder</button>
+        </div>
+      </div>
+      <div class="opts">
+        <label>File names
+          <select id="namePattern"></select>
+        </label>
+        <label>Downloads at once
+          <select id="maxConcurrent"></select>
+        </label>
+      </div>
+      <div class="row" style="margin-top:12px;align-items:center">
+        <button type="button" id="saveSettings">Save settings</button>
+        <span id="settingsMsg" class="muted"></span>
+      </div>
+    </details>
     <div id="formError" class="error" hidden></div>
   </section>
 
   <section class="card" id="previewCard" hidden></section>
 
   <section class="card" id="jobsCard" hidden>
-    <h2 style="font-size:17px;margin:0 0 12px">Downloads</h2>
+    <div class="jobs-head">
+      <h2>Downloads</h2>
+      <span class="muted" id="jobsSummary"></span>
+      <button type="button" class="secondary act" id="clearBtn" title="Take finished, failed and cancelled downloads off this list. Files stay on disk.">Clear finished</button>
+    </div>
     <div id="jobs"></div>
-    <p class="muted" style="margin:12px 0 0">Saved on the server in <code>{{ download_dir }}</code></p>
+    <p class="muted" style="margin:12px 0 0">New downloads are saved in <code id="saveDirLabel"></code></p>
   </section>
 </main>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmtDur = (s) => { if (!s) return ""; s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+const fmtDur = (s) => { if (!s && s !== 0) return ""; s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
   return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(x).padStart(2,"0"); };
 const fmtSpeed = (b) => !b ? "" : b > 1048576 ? (b/1048576).toFixed(1) + " MB/s" : (b/1024).toFixed(0) + " KB/s";
+const fmtSize = (b, approx) => b == null ? "size ?" : (approx ? "~" : "") +
+  (b >= 1073741824 ? (b/1073741824).toFixed(2) + " GB" : b >= 1048576 ? (b/1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b/1024)) + " KB");
+const AUDIO_LABELS = { mp3: "MP3", m4a: "M4A", opus: "Opus", wav: "WAV" };
+const ACTIVE = new Set(["queued", "starting", "downloading", "processing"]);
+const RUNNING = new Set(["starting", "downloading", "processing"]);
+const isAudio = () => $("mode").value === "audio";
+const kindNow = () => isAudio() ? "audio:" + $("audioFormat").value : "video";
 
 function showError(msg) { $("formError").textContent = msg || ""; $("formError").hidden = !msg; }
 
-$("mode").addEventListener("change", () => {
-  const audio = $("mode").value === "audio";
-  $("audioWrap").hidden = !audio; $("qualityWrap").hidden = audio;
-});
-
 async function post(path, body) {
-  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
   const data = await r.json().catch(() => ({ error: "Server error" }));
   if (!r.ok) throw new Error(data.error || "Request failed");
   return data;
 }
+
+// ------------------------------------------------------------------ options & settings
+
+$("mode").addEventListener("change", () => {
+  $("audioWrap").hidden = !isAudio(); $("qualityWrap").hidden = isAudio();
+  renderAllRows();
+});
+// The options at the top are the default for every playlist row; each row can then be changed.
+$("quality").addEventListener("change", () => renderAllRows());
+$("audioFormat").addEventListener("change", () => renderAllRows());
+
+function applySettings(s) {
+  $("saveDir").value = s.save_dir; $("saveDirLabel").textContent = s.save_dir;
+  $("namePattern").innerHTML = s.patterns.map(p => `<option value="${esc(p.key)}">${esc(p.label)}</option>`).join("");
+  $("namePattern").value = s.name_pattern;
+  $("maxConcurrent").innerHTML = Array.from({ length: s.max_limit }, (_, i) => `<option>${i + 1}</option>`).join("");
+  $("maxConcurrent").value = String(s.max_concurrent);
+}
+$("saveSettings").addEventListener("click", async () => {
+  const msg = $("settingsMsg"); msg.textContent = ""; $("saveSettings").disabled = true;
+  try {
+    applySettings(await post("/api/settings", { save_dir: $("saveDir").value,
+      name_pattern: $("namePattern").value, max_concurrent: Number($("maxConcurrent").value) }));
+    msg.className = "muted status-done"; msg.textContent = "✓ Saved. New downloads use these settings.";
+  } catch (e) { msg.className = "muted status-error"; msg.textContent = e.message; }
+  finally { $("saveSettings").disabled = false; }
+});
+async function openFolder(body) { try { showError(""); await post("/api/open", body); } catch (e) { showError(e.message); } }
+$("openSaveDir").addEventListener("click", () => openFolder({}));
+
+// ------------------------------------------------------------------ preview & playlist rows
+
+let previewEntries = [];   // playlist entries from the last Preview; each gets .fmt (qualities + sizes) once loaded
+let previewTitle = "";
+let previewGen = 0;        // bumped on every Preview, so a superseded playlist stops loading
+let addingSelected = false;
+const rowEl = (i) => $("previewCard").querySelector(`.entry[data-i="${i}"]`);
 
 $("checkBtn").addEventListener("click", async () => {
   const url = $("url").value.trim(); if (!url) return showError("Please enter a URL");
@@ -135,57 +234,348 @@ $("checkBtn").addEventListener("click", async () => {
   try {
     const info = await post("/api/info", { url });
     const card = $("previewCard");
+    const have = info.type === "video" ? info.have?.[kindNow()] : null;
     let html = `<div class="preview">${info.thumbnail ? `<img src="${esc(info.thumbnail)}" alt="">` : ""}
       <div><h2>${esc(info.title)}</h2><div class="muted">${esc(info.uploader)}</div>
-      <div class="muted">${info.type === "playlist" ? `Playlist · ${info.count} videos` : "Video · " + fmtDur(info.duration)}</div></div></div>`;
-    if (info.type === "playlist")
-      html += `<div class="entries">${info.entries.map(e => `<div>${e.index}. ${esc(e.title)} <span class="muted">${fmtDur(e.duration)}</span></div>`).join("")}</div>`;
+      <div class="muted">${info.type === "playlist" ? `Playlist · ${info.count} videos` : "Video · " + fmtDur(info.duration)}</div>
+      ${have ? `<div class="muted status-done">✓ Already downloaded (${esc(have)})</div>` : ""}</div></div>`;
+    const gen = ++previewGen;
+    previewEntries = info.type === "playlist" ? info.entries : [];
+    previewTitle = info.type === "playlist" ? info.title || "" : "";
+    if (info.type === "playlist") {
+      html += `<div class="entries-bar">
+          <label><input type="checkbox" id="pickAll"> Select all</label>
+          <span class="sum" id="pickSum"></span>
+          <button type="button" id="dlSelected" disabled>Download selected</button>
+        </div>
+        <div class="entries">${info.entries.map((e, i) => `<div class="entry" data-i="${i}">
+          ${e.url ? `<input type="checkbox" class="pick" data-i="${i}" aria-label="Select ${esc(e.title)}"${e.have?.[kindNow()] ? "" : " checked"}>` : `<span style="width:13px"></span>`}
+          <span class="t" title="${esc(e.title)}">${e.index}. ${esc(e.title)}</span>
+          <span class="have" hidden title="Already in your downloads"></span>
+          <span class="muted">${fmtDur(e.duration)}</span>
+          ${e.url ? `<select class="q" aria-label="Quality for ${esc(e.title)}"></select>
+            <button type="button" class="secondary mini" data-i="${i}">Download</button>` : ""}</div>`).join("")}</div>`;
+    }
     card.innerHTML = html; card.hidden = false;
+    renderAllRows();
+    if (previewEntries.length) loadFormats(gen);
   } catch (e) { showError(e.message); }
   finally { $("checkBtn").disabled = false; $("checkBtn").textContent = "Preview"; }
 });
+
+// The choices for one row under the current Type: [{value, label, size, approx}], or null while loading.
+function rowChoices(e) {
+  if (!e.fmt) return null;
+  if (isAudio())
+    return Object.keys(AUDIO_LABELS).filter(k => e.fmt.audio[k])
+      .map(k => ({ value: k, label: AUDIO_LABELS[k], ...e.fmt.audio[k] }));
+  return e.fmt.video.map(o => ({ value: o.quality, label: o.label, size: o.size, approx: o.approx }));
+}
+
+function renderRow(i) {
+  const e = previewEntries[i], row = rowEl(i);
+  if (!e || !row) return;
+  const have = e.have?.[kindNow()], badge = row.querySelector(".have");
+  badge.hidden = !have; badge.textContent = have ? "✓ have " + have : "";
+  const sel = row.querySelector("select.q");
+  if (!sel) return;
+  const one = (text, title) => { sel.innerHTML = `<option>${esc(text)}</option>`; sel.disabled = true; sel.title = title || ""; };
+  if (e.fmtError) return one("Sizes unavailable", e.fmtError);
+  const choices = rowChoices(e);
+  if (!choices) return one("Loading sizes…");
+  if (!choices.length) return one("No formats found");
+  const want = isAudio() ? $("audioFormat").value : e.fmt.resolve[$("quality").value];
+  sel.innerHTML = choices.map(c => `<option value="${esc(c.value)}"${c.value === want ? " selected" : ""}>` +
+    `${esc(c.label)} · ${fmtSize(c.size, c.approx)}</option>`).join("");
+  sel.disabled = false; sel.title = "Quality · file size (~ = estimate)";
+}
+function renderAllRows() { previewEntries.forEach((_, i) => renderRow(i)); updateTotal(); }
+
+// The size of the row's current choice: {size, approx} or null if not known yet.
+function rowSize(i) {
+  const sel = rowEl(i)?.querySelector("select.q");
+  const c = sel && !sel.disabled ? rowChoices(previewEntries[i])?.find(c => c.value === sel.value) : null;
+  return c && c.size != null ? c : null;
+}
+
+function updateTotal() {
+  const picks = [...$("previewCard").querySelectorAll(".entry .pick")];
+  if (!picks.length) return;
+  const chosen = picks.filter(p => p.checked);
+  let total = 0, approx = false, unknown = 0;
+  for (const p of chosen) {
+    const s = rowSize(p.dataset.i);
+    if (s) { total += s.size; approx ||= s.approx; } else unknown++;
+  }
+  let text = `${chosen.length} of ${picks.length} selected`;
+  if (chosen.length) text += unknown === chosen.length ? " · sizes loading…"
+    : ` · ${fmtSize(total, approx)}${unknown ? ` + ${unknown} not sized yet` : ""}`;
+  $("pickSum").textContent = text;
+  if (addingSelected) return;   // "Download selected" is busy queueing; leave its button alone
+  $("dlSelected").disabled = !chosen.length;
+  $("dlSelected").textContent = chosen.length ? `Download selected (${chosen.length})` : "Download selected";
+  $("pickAll").checked = chosen.length === picks.length;
+  $("pickAll").indeterminate = chosen.length > 0 && chosen.length < picks.length;
+}
+
+// Fetch qualities + sizes for every row, a few at a time (each takes a second or two).
+async function loadFormats(gen) {
+  const entries = previewEntries;
+  const queue = entries.map((e, i) => i).filter(i => entries[i].url);
+  const worker = async () => {
+    while (queue.length && gen === previewGen) {
+      const i = queue.shift();
+      try { entries[i].fmt = await post("/api/formats", { url: entries[i].url }); }
+      catch (err) { entries[i].fmtError = err.message; }
+      if (gen === previewGen) { renderRow(i); updateTotal(); }
+    }
+  };
+  await Promise.all(Array.from({ length: 3 }, worker));
+}
+
+$("previewCard").addEventListener("change", (ev) => {
+  if (ev.target.id === "pickAll")
+    $("previewCard").querySelectorAll(".entry .pick").forEach(p => { p.checked = ev.target.checked; });
+  updateTotal();
+});
+
+// Queue one playlist video with its row's quality (or audio format).
+async function downloadRow(i) {
+  const e = previewEntries[i], row = rowEl(i);
+  const btn = row.querySelector("button[data-i]"), sel = row.querySelector("select.q");
+  const fields = { url: e.url, single: true, title: e.title, playlist_title: previewTitle, playlist_index: e.index };
+  if (sel && !sel.disabled && sel.value) {
+    fields[isAudio() ? "audio_format" : "quality"] = sel.value;
+    fields.note = sel.selectedOptions[0].textContent;
+  }
+  btn.disabled = true; btn.classList.remove("saved"); btn.textContent = "Adding…";
+  try {
+    const job = await startDownload(fields);
+    btn.dataset.job = job.id; mirrorRow(job);
+    return true;
+  } catch (err) {
+    showError(err.message); btn.disabled = false; btn.textContent = "Retry";
+    return false;
+  }
+}
+
+$("previewCard").addEventListener("click", async (ev) => {
+  const rowBtn = ev.target.closest("button[data-i]");
+  if (rowBtn) { showError(""); return downloadRow(rowBtn.dataset.i); }
+  if (ev.target.id !== "dlSelected" || addingSelected) return;
+  const picks = [...$("previewCard").querySelectorAll(".entry .pick")].filter(p => p.checked);
+  showError(""); ev.target.disabled = true; addingSelected = true;
+  try {
+    for (const [n, p] of picks.entries()) {
+      ev.target.textContent = `Adding ${n + 1} / ${picks.length}…`;
+      if (await downloadRow(p.dataset.i)) p.checked = false;
+    }
+  } finally { addingSelected = false; updateTotal(); }
+});
+
+// ------------------------------------------------------------------ downloads (jobs)
+
+const JOBS = new Map();   // id -> job, as last sent by the server
+let rev = 0, pollTimer = null;
+
+function defaultNote() {
+  return isAudio() ? "Audio · " + AUDIO_LABELS[$("audioFormat").value]
+    : "Video · " + $("quality").selectedOptions[0].textContent.replace(" (4K)", "");
+}
+
+async function startDownload(fields) {
+  const job = await post("/api/download", {
+    mode: $("mode").value, quality: $("quality").value, audio_format: $("audioFormat").value,
+    note: defaultNote(), ...fields,
+  });
+  upsertJob(job); updateJobsSummary(); refreshSoon();
+  return job;
+}
 
 $("form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const url = $("url").value.trim(); if (!url) return showError("Please enter a URL");
   showError(""); $("dlBtn").disabled = true;
-  try {
-    const { job_id } = await post("/api/download", {
-      url, mode: $("mode").value, quality: $("quality").value,
-      audio_format: $("audioFormat").value, playlist_items: $("items").value,
-    });
-    const el = document.createElement("div"); el.className = "job"; el.id = "job-" + job_id;
-    el.innerHTML = `<div><strong>${esc(url)}</strong></div><div class="muted">Starting…</div><div class="bar"><div></div></div><div class="files"></div>`;
-    $("jobs").prepend(el); $("jobsCard").hidden = false;
-    poll(job_id);
-  } catch (e) { showError(e.message); }
+  try { await startDownload({ url, playlist_items: $("items").value }); }
+  catch (e) { showError(e.message); }
   finally { $("dlBtn").disabled = false; }
 });
 
-async function poll(id) {
-  let job;
-  try { job = await (await fetch("/api/jobs/" + id)).json(); } catch { return setTimeout(() => poll(id), 2000); }
-  const el = $("job-" + id);
-  if (job.title) el.querySelector("strong").textContent = job.title;
-  const status = el.querySelector(".muted");
-  const count = job.is_playlist && job.total ? ` · ${job.completed} / ${job.total} done` : "";
-  if (job.status === "done") {
-    status.className = "muted status-done"; status.textContent = `✓ Finished${count}`;
-  } else if (job.status === "error") {
-    status.className = "muted status-error"; status.textContent = "✗ " + (job.error || "Failed");
-  } else {
-    const cur = job.current_title ? `${job.current_index ? "#" + job.current_index + " " : ""}${job.current_title}` : "";
-    const pct = job.percent != null ? job.percent.toFixed(1) + "%" : "";
-    status.textContent = [job.status === "processing" ? "Processing" : "Downloading", pct, fmtSpeed(job.speed), cur].filter(Boolean).join(" · ") + count;
-  }
-  const overall = job.is_playlist && job.total
-    ? ((job.completed + (job.status === "done" ? 0 : (job.percent || 0) / 100)) / job.total) * 100
-    : (job.status === "done" ? 100 : job.percent || 0);
-  el.querySelector(".bar > div").style.width = Math.min(100, overall) + "%";
-  el.querySelector(".files").innerHTML = job.files.map(f =>
-    `<a href="/files/${f.split("/").map(encodeURIComponent).join("/")}">⬇ ${esc(f.split("/").pop())}</a>`).join("");
-  if (job.status !== "done" && job.status !== "error") setTimeout(() => poll(id), 1000);
+function queuePosition(job) {
+  const queued = [...JOBS.values()].filter(j => j.status === "queued").sort((a, b) => a.queued_at - b.queued_at);
+  return queued.findIndex(j => j.id === job.id) + 1;
 }
+
+function statusLine(job) {
+  const pct = job.percent != null ? job.percent.toFixed(1) + "%" : "";
+  const count = job.is_playlist && job.total ? `${job.completed} / ${job.total} done` : "";
+  const dupes = job.existing?.length ? `${job.existing.length} already downloaded, skipped` : "";
+  const join = (...parts) => parts.filter(Boolean).join(" · ");
+  if (job.stopping) return [job.stopping === "cancel" ? "Cancelling…" : "Pausing…", ""];
+  switch (job.status) {
+    case "queued": return [join("Queued", `#${queuePosition(job)} in line`), ""];
+    case "starting": return ["Starting…", ""];
+    case "downloading": {
+      const cur = job.is_playlist && job.current_title
+        ? `${job.current_index ? "#" + job.current_index + " " : ""}${job.current_title}` : "";
+      return [join("Downloading", pct, fmtSpeed(job.speed), job.eta != null ? fmtDur(job.eta) + " left" : "", cur, count), ""];
+    }
+    case "processing": return [join("Processing (merging / converting)…", count), ""];
+    case "paused": return [join(job.interrupted ? "Paused (the app was restarted)" : "Paused", pct, count), ""];
+    case "cancelled": return [join("Cancelled", count), ""];
+    case "error": return ["✗ " + (job.error || "Failed"), "status-error"];
+    case "done":
+      if (!job.files.length && job.existing.length)
+        return ["✓ Already downloaded, skipped. Use “Download again” for a fresh copy.", "status-done"];
+      return [join("✓ Finished", count, dupes), "status-done"];
+  }
+  return [job.status, ""];
+}
+
+function progress(job) {
+  if (job.status === "done") return 100;
+  if (job.is_playlist && job.total)
+    return ((job.completed + (RUNNING.has(job.status) ? (job.percent || 0) / 100 : 0)) / job.total) * 100;
+  return job.percent || 0;
+}
+
+function actionsHtml(job) {
+  const b = (act, label, title = "", cls = "") => `<button type="button" class="secondary act ${cls}" ` +
+    `data-act="${act}" data-jid="${job.id}"${title ? ` title="${esc(title)}"` : ""}>${label}</button>`;
+  if (job.stopping) return "";
+  const s = job.status, finished = s === "done" || s === "error" || s === "cancelled", out = [];
+  if (ACTIVE.has(s)) out.push(b("pause", "Pause", "Stop for now; Resume continues where it left off"), b("cancel", "Cancel"));
+  if (s === "paused") out.push(b("resume", "Resume"), b("cancel", "Cancel", "Stop and delete the unfinished part"));
+  if (s === "error" || s === "cancelled") out.push(b("retry", "Retry"));
+  if (s === "done" && job.existing.length && !job.files.length)
+    out.push(b("again", "Download again", "Download it again and replace the earlier file"));
+  if (finished && job.files.some(f => !f.missing))
+    out.push(b("delete_files", "Delete files", "Delete this download's files from disk", "danger"));
+  if (finished) out.push(b("remove", "Remove", "Take it off this list. Files stay on disk."));
+  return out.join("");
+}
+
+function fileLine(f, existing) {
+  const info = [f.label, f.size != null ? fmtSize(f.size) : "", existing ? "already downloaded" : ""].filter(Boolean).join(" · ");
+  if (f.missing) return `<div class="file"><span class="muted">${esc(f.name)} · no longer on disk</span></div>`;
+  return `<div class="file"><a href="/files/${esc(f.fid)}" title="Save a copy through the browser">⬇ ${esc(f.name)}</a>
+    <span class="muted">${esc(info)}</span>
+    <button type="button" class="link" data-act="open" data-fid="${esc(f.fid)}">Show in folder</button></div>`;
+}
+
+function filesHtml(job) {
+  const lines = [...job.files.map(f => fileLine(f, false)), ...job.existing.map(f => fileLine(f, true))];
+  if (lines.length <= 3) return lines.join("");
+  const bytes = job.files.reduce((s, f) => s + (f.missing ? 0 : f.size || 0), 0);
+  return `<details><summary>${lines.length} files${bytes ? " · " + fmtSize(bytes) : ""}</summary>${lines.join("")}</details>`;
+}
+
+function upsertJob(job) {
+  const old = JOBS.get(job.id);
+  if (old && old.rev > job.rev) return;   // an older copy than the one we have
+  JOBS.set(job.id, job);
+  let el = $("job-" + job.id);
+  if (!el) {
+    el = document.createElement("div"); el.id = "job-" + job.id;
+    el.innerHTML = `<div class="job-top"><div class="name"><strong></strong><span class="muted note"></span></div>
+      <div class="actions"></div></div><div class="muted status"></div><div class="bar"><div></div></div><div class="files"></div>`;
+    const newer = [...$("jobs").children].find(c => (JOBS.get(c.id.slice(4))?.created ?? 0) < job.created);
+    $("jobs").insertBefore(el, newer || null);   // newest first
+  }
+  el.className = "job " + job.status;
+  el.querySelector("strong").textContent = job.title || job.params.url;
+  el.querySelector(".note").textContent = job.params.note || "";
+  const [text, cls] = statusLine(job), status = el.querySelector(".status");
+  status.className = "muted status " + cls; status.textContent = text;
+  el.querySelector(".bar > div").style.width = Math.min(100, progress(job)) + "%";
+  // Rebuild buttons and file links only when they change, so clicks aren't lost mid-update.
+  const actKey = [job.status, job.stopping, job.files.length, job.existing.length, job.files.filter(f => f.missing).length].join("|");
+  if (el.dataset.act !== actKey) { el.dataset.act = actKey; el.querySelector(".actions").innerHTML = actionsHtml(job); }
+  const filesKey = [...job.files, ...job.existing].map(f => f.fid + f.missing + f.size).join(",");
+  if (el.dataset.files !== filesKey) {
+    const wasOpen = el.querySelector(".files details")?.open;
+    el.dataset.files = filesKey; el.querySelector(".files").innerHTML = filesHtml(job);
+    if (wasOpen) el.querySelector(".files details").open = true;
+  }
+  mirrorRow(job);
+}
+
+function removeJob(id) { JOBS.delete(id); $("job-" + id)?.remove(); }
+
+// Show a job's state on the playlist row it came from, if that row is on screen.
+function mirrorRow(job) {
+  const btn = $("previewCard").querySelector(`.entry button[data-job="${job.id}"]`);
+  if (!btn) return;
+  const s = job.status;
+  btn.classList.toggle("saved", s === "done");
+  btn.disabled = !(s === "error" || s === "cancelled");
+  btn.textContent = job.stopping ? "Stopping…" : ({ queued: "Queued", starting: "Starting…", processing: "Processing…",
+    paused: "Paused", cancelled: "Download", error: "Retry", done: job.files.length ? "✓ Saved" : "✓ Have it" }[s]
+    ?? (job.percent != null ? Math.floor(job.percent) + "%" : "Downloading…"));
+  const f = s === "done" && (job.files[0] || job.existing[0]);
+  const e = previewEntries[btn.dataset.i];
+  if (f && e && e.have?.[f.kind] !== f.label) { e.have = { ...e.have, [f.kind]: f.label }; renderRow(btn.dataset.i); }
+}
+
+function updateJobsSummary() {
+  const all = [...JOBS.values()];
+  $("jobsCard").hidden = !all.length;
+  const n = (pred) => all.filter(pred).length;
+  const files = all.flatMap(j => j.files).filter(f => !f.missing);
+  const bytes = files.reduce((s, f) => s + (f.size || 0), 0);
+  $("jobsSummary").textContent = [
+    n(j => RUNNING.has(j.status)) && `${n(j => RUNNING.has(j.status))} downloading`,
+    n(j => j.status === "queued") && `${n(j => j.status === "queued")} queued`,
+    n(j => j.status === "paused") && `${n(j => j.status === "paused")} paused`,
+    files.length && `${files.length} file${files.length > 1 ? "s" : ""} · ${fmtSize(bytes)}`,
+  ].filter(Boolean).join(" · ");
+  $("clearBtn").disabled = !all.some(j => !ACTIVE.has(j.status) && j.status !== "paused");
+}
+
+// One poll loop for all jobs: asks only for what changed since the last poll.
+async function refresh() {
+  clearTimeout(pollTimer);
+  try {
+    const r = await (await fetch("/api/jobs?since=" + rev)).json();
+    rev = r.rev;
+    r.jobs.forEach(upsertJob);
+    const ids = new Set(r.ids);
+    [...JOBS.keys()].filter(id => !ids.has(id)).forEach(removeJob);
+    // Queue positions shift when another job starts, so refresh those lines too.
+    [...JOBS.values()].filter(j => j.status === "queued").forEach(upsertJob);
+    updateJobsSummary();
+  } catch { /* server restarting: try again shortly */ }
+  const busy = [...JOBS.values()].some(j => ACTIVE.has(j.status) || j.stopping);
+  pollTimer = setTimeout(refresh, busy ? 1000 : 3000);
+}
+function refreshSoon() { clearTimeout(pollTimer); pollTimer = setTimeout(refresh, 250); }
+
+$("jobs").addEventListener("click", async (ev) => {
+  const btn = ev.target.closest("button[data-act]"); if (!btn) return;
+  const { act, jid, fid } = btn.dataset;
+  if (act === "open") return openFolder({ fid });
+  const job = JOBS.get(jid);
+  if (act === "delete_files") {
+    const n = job.files.filter(f => !f.missing).length;
+    if (!confirm(`Delete ${n} file${n > 1 ? "s" : ""} of “${job.title}” from disk? This can't be undone.`)) return;
+  }
+  showError(""); btn.disabled = true;
+  try {
+    const res = await post(`/api/jobs/${jid}/${act}`);
+    if (res.job) upsertJob(res.job); else removeJob(jid);
+    if (res.new_job) upsertJob(res.new_job);
+    updateJobsSummary();
+  } catch (e) { showError(e.message); btn.disabled = false; }
+  refreshSoon();
+});
+
+$("clearBtn").addEventListener("click", async () => {
+  try { await post("/api/jobs/clear"); } catch (e) { showError(e.message); }
+  refreshSoon();
+});
+
+fetch("/api/settings").then(r => r.json()).then(applySettings).catch(() => {});
+refresh();
 </script>
 </body>
 </html>
